@@ -7,26 +7,439 @@
 <meta name="description" content="Three CMIP7 PAMIP2 website prototypes and an interactive draft experiment catalog.">
 <title>PAMIP2 · CMIP7 Prototype Showcase</title>
 <script>document.documentElement.dataset.view = ['atlas','lab','brief'].includes(new URLSearchParams(location.search).get('view')) ? new URLSearchParams(location.search).get('view') : 'atlas';</script>
-<link rel="stylesheet" href="style.css">
-<script defer src="experiments.js"></script><script defer src="site.js"></script>
+<style>
+@font-face{font-family:"Libertinus Sans";font-style:normal;font-weight:700;font-display:swap;src:local("Libertinus Sans Bold"),local("LibertinusSans-Bold"),url("https://cdn.jsdelivr.net/fontsource/fonts/libertinus-sans@5.3.0/latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Libertinus Sans";font-style:normal;font-weight:400;font-display:swap;src:local("Libertinus Sans"),local("LibertinusSans-Regular"),url("https://cdn.jsdelivr.net/fontsource/fonts/libertinus-sans@5.3.0/latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Libertinus Sans";font-style:italic;font-weight:400;font-display:swap;src:local("Libertinus Sans Italic"),local("LibertinusSans-Italic"),url("https://cdn.jsdelivr.net/fontsource/fonts/libertinus-sans@5.3.0/latin-400-italic.woff2") format("woff2")}
+:root{--bg:#f1f5f3;--panel:#fff;--ink:#142e31;--muted:#466165;--line:#c4d4d1;--accent:#006053;--on:#fff;--hero:#08282d;--heroInk:#f1fbf7;--heading:"Libertinus Sans",system-ui,sans-serif;--sans:system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.62 var(--sans)}
+a{color:var(--accent);text-underline-offset:.24em}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #bd6900;outline-offset:4px}
+.skip,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.skip:focus{width:auto;height:auto;clip-path:none;top:.5rem;left:.5rem;z-index:10;background:white;padding:.75rem}
+.switch,.sitehead,footer{padding:.75rem max(5vw,1rem);display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.switch{background:#112a33;color:#eef7f4;font-size:.82rem}
+.switch>span,.eyebrow,.brand small{font-size:.72rem;font-weight:750;letter-spacing:.14em}
+.switch nav,.sitehead nav,.actions{display:flex;gap:.35rem 1.2rem;align-items:center;flex-wrap:wrap}
+.switch button{padding:.28rem .6rem;border:0;border-radius:.25rem;background:transparent;color:#e9f6f2;font:inherit;cursor:pointer}
+.switch [aria-pressed="true"]{background:#def4ed;color:#17362e;font-weight:700}
+.sitehead{background:var(--panel);border-bottom:1px solid var(--line)}
+.sitehead a{color:var(--ink);text-decoration:none;font-weight:650}
+.brand{display:flex;align-items:center;gap:1rem}
+.brand b{font-size:1.6rem;letter-spacing:-.065em}
+.brand span{color:var(--accent)}
+.hero{display:grid;grid-template-columns:1.04fr .96fr;background:var(--hero);color:var(--heroInk)}
+.intro{padding:clamp(2.6rem,7vw,7.5rem) clamp(1rem,5vw,5.5rem)}
+.eyebrow{color:var(--accent);margin:0 0 .75rem}
+.hero .eyebrow,.hero a{color:inherit}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3,.project-sidebar strong{font-family:var(--heading);font-weight:700}
+h1,h2{line-height:1.08;letter-spacing:-.025em}
+h1{font-size:clamp(2.5rem,5.3vw,6rem);max-width:13ch}
+h1 em{display:block;font-weight:400;color:#b1e5d6}
+h2{font-size:clamp(2rem,4.1vw,4rem);margin-bottom:1rem}
+h3{font-size:1.2rem;line-height:1.3;margin-bottom:.55rem}
+.dek{font-size:clamp(1rem,1.6vw,1.23rem);max-width:48ch;margin:1.55rem 0}
+.actions .primary{display:inline-block;padding:.64rem .98rem;background:#d7f1e8;color:#122d2c;text-decoration:none;font-weight:750;border-radius:3px}
+.heroimage{position:relative;min-height:16rem;overflow:hidden;background:radial-gradient(ellipse at top left,#9ec5c2,#305a6b 47%,#071c29 83%)}
+.heroimage img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 53%;color:#fff}
+.heroimage figcaption{position:absolute;bottom:1rem;right:1rem;background:#081e26ec;padding:.32rem .65rem;font-size:.75rem;color:#fff}
+.section{padding:clamp(2.4rem,5vw,5rem) max(5vw,1rem);border-bottom:1px solid var(--line)}
+.questions,.comparison{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);margin-top:1.4rem;grid-template-columns:repeat(3,minmax(0,1fr))}
+.comparison{grid-template-columns:repeat(2,minmax(0,1fr))}
+article{background:var(--panel);padding:clamp(1rem,2.7vw,2.35rem)}
+article a{display:inline-block;margin-top:.8rem}
+article p,.protocol>p:not(.eyebrow),.count{color:var(--muted)}
+.filters{margin-top:1.2rem;display:grid;grid-template-columns:1fr 1fr minmax(7rem,.37fr);gap:.8rem}
+.filters label{display:grid;gap:.3rem;font-weight:650;font-size:.88rem;min-width:0}
+input,select{padding:.62rem .65rem;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:4px;min-width:0;font:inherit}
+.count{font-size:.86rem;margin:.7rem 0}
+.tablewrap{overflow:auto;max-height:38rem;border:1px solid var(--line);background:var(--panel)}
+table{width:100%;border-collapse:separate;border-spacing:0;text-align:left;font-size:.86rem}
+th,td{padding:.68rem .75rem;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{background:var(--panel);position:sticky;top:0;border-bottom:2px solid var(--accent)}
+tbody th{overflow-wrap:anywhere;min-width:12rem}
+tbody td:last-child{min-width:16rem}
+tbody tr:nth-child(2n){background:var(--bg)}
+details{margin-top:1rem;background:var(--panel);padding:.7rem 1rem;border:1px solid var(--line)}
+summary{cursor:pointer;font-weight:700}
+footer{background:var(--panel);font-size:.83rem}
+[data-view=lab]{--bg:#0e1721;--panel:#141f2b;--ink:#e7f2fa;--muted:#b6c8d9;--line:#3d5367;--accent:#9fdbff;--hero:#0e1721;--heroInk:#e7f2fa;color-scheme:dark}
+[data-view=lab] .hero{grid-template-columns:minmax(0,1fr) minmax(13rem,27vw);border-bottom:1px solid var(--line)}
+[data-view=lab] .intro{padding-block:2.1rem}
+[data-view=lab] h1{font-size:clamp(2rem,4.5vw,4.5rem);max-width:23ch}
+[data-view=lab] h1 em{color:var(--accent);font-style:normal;font-size:.58em}
+[data-view=lab] h2{font-weight:720;font-size:clamp(1.8rem,3vw,3rem)}
+[data-view=lab] .protocol{background:#172433;padding-top:2rem}
+[data-view=lab] .actions .primary{background:var(--accent)}
+[data-view=lab] .heroimage img{filter:saturate(.55)}
+[data-view=lab] td:first-child,[data-view=lab] tbody th{font-family:ui-monospace,monospace;color:var(--accent)}
+[data-view=brief]{--bg:#f6f0e4;--panel:#fffaf0;--ink:#272c25;--muted:#524d43;--line:#d4ccbb;--accent:#8b3c24;--hero:#f6f0e4;--heroInk:#272c25}
+[data-view=brief] .hero{grid-template-columns:1fr;text-align:center}
+[data-view=brief] .intro{padding:clamp(2.4rem,6vw,5.5rem) 1.15rem 2rem}
+[data-view=brief] h1{max-width:19ch;margin:auto;font-size:clamp(2.6rem,7vw,7.5rem)}
+[data-view=brief] h1 em{color:var(--accent)}
+[data-view=brief] .dek{margin:1.3rem auto;max-width:55ch}
+[data-view=brief] .actions{justify-content:center}
+[data-view=brief] .actions .primary{background:var(--accent);color:#fff}
+[data-view=brief] .heroimage{width:min(90%,68rem);margin:auto;min-height:clamp(12rem,32vw,26rem)}
+[data-view=brief] .section{max-width:72rem;margin:auto}
+[data-view=brief] #about .questions{grid-template-columns:1fr}
+[data-view=brief] #about article{display:grid;grid-template-columns:1fr 1.4fr;gap:1rem}
+@media(max-width:720px){
+  .sitehead nav,.switch nav{gap:.3rem .75rem}
+  .hero,[data-view=lab] .hero{grid-template-columns:1fr}
+  .heroimage{min-height:14rem}
+  .questions,.comparison,.filters,[data-view=brief] #about article{grid-template-columns:1fr}
+  .tablewrap{max-height:29rem}
+}
+.heroimage.image-unavailable img,.heroimage.image-unavailable figcaption{display:none}
+.heroimage.image-unavailable{background:repeating-radial-gradient(ellipse at 35% 45%,transparent 0 17px,#c9eeec22 18px 19px,transparent 20px 29px),radial-gradient(ellipse at 29% 28%,#c6dfdf 0%,#43808b 37%,#0a2737 71%)}
+.project-layout{display:grid;grid-template-columns:minmax(10rem,15rem) minmax(0,1fr);max-width:105rem;margin:auto}
+.project-sidebar{padding:1.5rem clamp(.8rem,2vw,1.5rem);border-right:1px solid var(--line);background:var(--panel)}
+.project-sidebar nav{position:sticky;top:1rem}
+.project-sidebar strong{display:block;margin:0 0 .5rem .6rem}
+.project-sidebar a{display:block;padding:.42rem .6rem;font-size:.9rem;font-weight:650;text-decoration:none}
+.project-sidebar a:hover,.project-sidebar a:focus-visible{background:var(--bg);text-decoration:underline}
+.project-content{min-width:0}
+.project-content>section{scroll-margin-top:1rem}
+.project-content>section:target h2{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:.16em;text-decoration-thickness:.06em}
+.project-directory p,.project-directory ul{margin:.65rem 0}
+@media(max-width:800px){
+  .project-layout{display:block}
+  .project-sidebar{border-right:0;border-bottom:1px solid var(--line);padding:1rem}
+  .project-sidebar nav{position:static}
+  .project-sidebar .section-links{display:flex;flex-wrap:wrap}
+}
+.science-background{max-width:75ch;margin-bottom:2.5rem}
+.science-background p{color:var(--muted);margin-bottom:1.75rem}
+.science-background h2 span{display:block;margin-top:.4rem;font-size:.55em;letter-spacing:normal;line-height:1.2}
+</style>
+
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="switch"><span>DESIGN PREVIEW</span><nav aria-label="Prototype designs"><button type="button" data-design="atlas" aria-pressed="true">Polar Atlas</button><button type="button" data-design="lab" aria-pressed="false">Protocol Lab</button><button type="button" data-design="brief" aria-pressed="false">Science Brief</button></nav></div>
-<header class="sitehead"><a href="#main" class="brand"><b>PAMIP<span>2</span></b><small>CMIP7 PROJECT PROTOTYPE</small></a><nav aria-label="Project sections"><a href="#about">Overview</a><a href="#protocol">Experiments</a><a href="#resources">Resources</a></nav></header>
+<header class="sitehead"><a href="#main" class="brand"><b>PAMIP<span>2</span></b><small>WCRP・CMIP7</small></a><nav aria-label="Project sections"><a href="#about">Overview</a><a href="#protocol">Experiments</a><a href="#resources">Resources</a></nav></header>
 <main id="main">
 <section class="hero" aria-labelledby="project-title">
-<div class="intro"><p class="eyebrow">POLAR CLIMATE · CMIP7</p><h1 id="project-title">Polar Amplification Model Intercomparison Project <em>Phase 2</em></h1><p class="dek">A coordinated set of climate model experiments to understand why the poles warm faster and how polar change shapes the global climate.</p><div class="actions"><a class="primary" href="#protocol">Explore experiments <span aria-hidden="true">↗</span></a><a href="#changes">What changed in CMIP7 <span aria-hidden="true">↓</span></a></div></div>
+<div class="intro"><p class="eyebrow">WCRP・CMIP7</p><h1 id="project-title">Polar Amplification Model Intercomparison Project <em>Phase 2</em></h1><p class="dek">A coordinated set of climate model experiments to understand why the poles warm faster and how polar change shapes the global climate.</p><div class="actions"><a class="primary" href="#protocol">Explore experiments <span aria-hidden="true">↗</span></a><a href="#changes">What changed in CMIP7 <span aria-hidden="true">↓</span></a></div></div>
 <figure class="heroimage"><img src="https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/79000/79521/greenland_amo_2012291_lrg.jpg" alt="Satellite view of swirling sea ice off East Greenland" fetchpriority="high"><figcaption>East Greenland · MODIS / NASA Earth Observatory</figcaption></figure>
 </section>
-<section id="about" class="section"><p class="eyebrow">SCIENCE OVERVIEW</p><h2>Three research questions</h2><div class="questions">
+<div class="project-layout">
+<aside class="project-sidebar"><nav aria-label="PAMIP2 project navigation"><strong>Project navigation</strong>
+<div class="section-links">
+<a href="#about">Overview</a>
+<a href="#protocol">Experiments</a>
+<a href="#data-status">Data Status</a>
+<a href="#workshops">Workshops</a>
+<a href="#webinars">Webinars</a>
+<a href="#publications">Publications</a>
+<a href="#forums">Forums</a>
+<a href="#ongoing-projects">Ongoing Projects</a>
+<a href="#known-issues">Known Issues</a>
+<a href="#resources">Resources</a>
+</div></nav></aside>
+<div class="project-content">
+<section id="about" class="section"><p class="eyebrow">SCIENCE OVERVIEW</p><div class="science-background">
+<h2>What is Polar Amplification?</h2>
+<p>Polar amplification—the phenomenon whereby temperatures increase more rapidly at high latitudes than at lower latitudes—has been one of the most prominent features of recent Arctic climate change. Climate models project substantial future sea-ice loss and continued amplification of warming in both the Arctic and Antarctic, yet considerable uncertainties remain regarding the underlying drivers, magnitude, and evolution of these changes and their impacts on regional and global climate.</p>
+<h2>About this Project <span>Polar Amplification Model Comparison Project Phase 2 (PAMIP2)</span></h2>
+<p>The first phase of the <a href="https://www.cesm.ucar.edu/projects/cmip6/pamip/background">Polar Amplification Model Intercomparison Project (PAMIP)</a>, which contributed to CMIP6, established a coordinated experimental framework for investigating the causes and consequences of polar amplification. Building on this foundation, PAMIP Phase 2 (PAMIP2), contributing to CMIP7, aims to advance process-level understanding of polar amplification through an expanded set of coordinated model experiments.</p>
+</div>
+<h2>Three research questions</h2><div class="questions">
 <article><h3>What drives observed Arctic amplification?</h3><p>Use in situ observations and ERA5-nudged experiments to diagnose model biases and investigate the processes behind observed Arctic warming.</p></article>
 <article><h3>How does the climate respond to sea-ice loss?</h3><p>Assess responses in both hemispheres and test how Arctic responses depend on stratospheric circulation, the location of ice loss and grid resolution.</p></article>
 <article><h3>What does regional CO₂ forcing change?</h3><p>Compare Arctic and Antarctic CO₂ increases to isolate their influence on polar amplification and regional and global climate.</p></article></div></section>
 <section id="changes" class="section changes"><p class="eyebrow">FROM CMIP6 TO CMIP7</p><h2>What the new protocol adds</h2><div class="comparison"><article><h3>CMIP6 · PAMIP</h3><p>Coordinated perturbations distinguish the roles of local sea ice and remote sea surface temperature in polar amplification and explore the global response to polar sea-ice change.</p><a href="https://www.cesm.ucar.edu/projects/cmip6/pamip">CMIP6 project archive ↗</a></article><article><h3>CMIP7 · PAMIP2</h3><p>Builds on SST and sea-ice contrasts with observation-oriented nudging, stratospheric sensitivity tests, regional sea-ice perturbations, Arctic grid refinement and regional CO₂ forcing.</p><a href="#protocol">Browse the draft experiment matrix ↓</a></article></div></section>
 <section id="protocol" class="section protocol"><p class="eyebrow">DRAFT PROTOCOL · TABLE 1</p><h2>Experiment catalog</h2><p>Six experiment families. SST means sea surface temperature, and SIC means sea ice concentration.</p><form class="filters" aria-label="Filter experiments"><label>Search experiments<input id="query" type="search" placeholder="e.g. Arctic or 3.2"></label><label>Experiment family<select id="family"><option value="">All families</option></select></label><label>Tier<select id="tier"><option value="">All tiers</option><option value="1">Tier 1</option><option value="2">Tier 2</option></select></label></form><p id="count" class="count" role="status"></p><div class="tablewrap" tabindex="0" role="region" aria-label="Scrollable experiment table"><table><caption class="sr">Draft PAMIP2 experiment matrix</caption><thead><tr><th scope="col">No.</th><th scope="col">Experiment</th><th scope="col">Setup</th><th scope="col">Tier</th><th scope="col">Years</th><th scope="col">Description</th></tr></thead><tbody id="rows"></tbody></table></div>
-<details><summary>Protocol notes and open questions</summary><ul><li>Experiment 2.5 has a mismatch between its identifier and the PAMIP1 setup cited in the description.</li><li>Experiment 5.4 is labeled AMIP in Table 1 and discussed under fully coupled experiments in §3.4.1.</li><li>Experiment 5.1 points to the existing CMIP7 DECK piControl. The zero in Table 1 is retained as listed.</li><li>Experiment identifiers, tiers and lengths reflect the supplied draft and may change.</li></ul></details></section>
+<details id="protocol-notes"><summary>Protocol notes and open questions</summary><ul><li>Experiment 2.5 has a mismatch between its identifier and the PAMIP1 setup cited in the description.</li><li>Experiment 5.4 is labeled AMIP in Table 1 and discussed under fully coupled experiments in §3.4.1.</li><li>Experiment 5.1 points to the existing CMIP7 DECK piControl. The zero in Table 1 is retained as listed.</li><li>Experiment identifiers, tiers and lengths reflect the supplied draft and may change.</li></ul></details></section>
+<section id="data-status" class="section project-directory"><h2>Data Status</h2>
+<p>The PAMIP2 tracker in this demo is ready for confirmed model contributions and data releases.</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="PAMIP2 data status"><table>
+<thead><tr><th scope="col">Institute</th><th scope="col">Model</th><th scope="col">Planned experiments</th><th scope="col">Completed experiments</th><th scope="col">Data access</th><th scope="col">Contact</th></tr></thead>
+<tbody><tr><td colspan="6">No PAMIP2 entries have been supplied for this demo.</td></tr></tbody></table></div>
+<p><a href="https://www.cesm.ucar.edu/projects/cmip6/pamip/status">Browse CMIP6 data status ↗</a></p>
+</section>
+<section id="workshops" class="section project-directory"><h2>Workshops</h2>
+<ul><li><a href="https://www.cesm.ucar.edu/events/workshops/pamip/2024">PAMIP Phase 2 Workshop ↗</a> · 22–25 October 2024 · Virtual</li>
+<li><a href="https://www.cesm.ucar.edu/events/workshops?page=1">CESM workshop archive ↗</a> · Includes the 2019 and 2021 PAMIP workshops</li></ul>
+</section>
+<section id="webinars" class="section project-directory"><h2>Webinars</h2>
+<p>Browse abstracts, talk schedules, and recordings from the 2021–2022 PAMIP webinar series. Some recordings require group membership.</p>
+<p><a href="https://www.cesm.ucar.edu/projects/cmip6/pamip/webinars">Browse the CMIP6 webinar archive ↗</a></p>
+</section>
+<section id="publications" class="section project-directory"><h2>Publications</h2>
+<ul><li><a href="https://doi.org/10.5194/gmd-12-1139-2019">Smith et al. (2019), CMIP6 PAMIP protocol ↗</a></li>
+<li><a href="https://www.cesm.ucar.edu/projects/cmip6/pamip/publications">Browse CMIP6 PAMIP publications ↗</a></li></ul>
+</section>
+<section id="forums" class="section project-directory"><h2>Forums</h2>
+<p>Community discussion channels listed by the CMIP6 PAMIP project.</p>
+<ul><li><a href="https://groups.google.com/g/pamip">PAMIP Google Group ↗</a></li>
+<li><a href="https://pamip-cmip6.slack.com/">CMIP6 PAMIP Slack workspace ↗</a> · Sign-in required</li></ul>
+</section>
+<section id="ongoing-projects" class="section project-directory"><h2>Ongoing Projects</h2>
+<p><a href="https://www.cesm.ucar.edu/projects/cmip6/pamip/projects">Browse the CMIP6 PAMIP project list ↗</a></p>
+</section>
+<section id="known-issues" class="section project-directory"><h2>Known Issues</h2>
+<p><a href="#protocol-notes">Review open questions in the PAMIP2 draft protocol ↓</a></p>
+<p><a href="https://www.cesm.ucar.edu/projects/cmip6/pamip/known-issues">Browse CMIP6 known issues ↗</a></p>
+</section>
 <section id="resources" class="section resources"><p class="eyebrow">PROJECT RESOURCES</p><h2>References and participation</h2><div class="questions"><article><h3>CMIP6 archive</h3><p>Background, forcing files, legacy data status, workshops and publications.</p><a href="https://www.cesm.ucar.edu/projects/cmip6/pamip">Visit NCAR’s PAMIP archive ↗</a></article><article><h3>Published PAMIP protocol</h3><p>Smith et al. (2019), Geoscientific Model Development.</p><a href="https://doi.org/10.5194/gmd-12-1139-2019">Read the paper ↗</a></article><article><h3>PAMIP2 protocol draft</h3><p>The catalog follows Table 1 of <cite>From PAMIP to PAMIP2</cite>. PAMIP2 forcing files, data status and participation details are pending.</p></article></div></section>
+</div>
+</div>
 </main>
 <footer><strong>PAMIP2 · CMIP7</strong><span>Meeting demonstration · Draft protocol</span><a href="https://science.nasa.gov/earth/earth-observatory/swirls-along-an-ice-highway-79521/">Satellite image source ↗</a></footer>
+<script>
+const experiments = [
+  [
+    "1.1",
+    "amip-nudge-short",
+    "AMIP",
+    "ERA5 wind nudging in the free troposphere with hourly output.",
+    "1",
+    "2019",
+    "3"
+  ],
+  [
+    "1.2",
+    "amip-nudge-long",
+    "AMIP",
+    "Long AMIP run with free-tropospheric wind nudging to ERA5.",
+    "1",
+    "1979",
+    "42"
+  ],
+  [
+    "2.1",
+    "pdSST-pdSIC",
+    "AMIP",
+    "Present-day sea surface temperature and sea ice concentration.",
+    "1",
+    "100"
+  ],
+  [
+    "2.2",
+    "pdSST-futArcSIC",
+    "AMIP",
+    "Present-day SST with future Arctic sea ice.",
+    "2",
+    "100"
+  ],
+  [
+    "2.3",
+    "pdSST-futAntSIC",
+    "AMIP",
+    "Present-day SST with future Antarctic sea ice.",
+    "1",
+    "100"
+  ],
+  [
+    "2.4",
+    "futSST-pdSIC",
+    "AMIP",
+    "Future SST with present-day sea ice.",
+    "1",
+    "100"
+  ],
+  [
+    "2.5",
+    "pdSST-futArcSIC-pamip1",
+    "AMIP",
+    "PAMIP1 comparison experiment. Boundary conditions require confirmation.",
+    "1",
+    "100"
+  ],
+  [
+    "3.1",
+    "pdSST-pdSIC-pdStratNudge",
+    "AMIP",
+    "Present-day surface forcing with stratospheric nudging to 2.1.",
+    "2",
+    "100"
+  ],
+  [
+    "3.2",
+    "pdSST-pdSIC-futStratNudge",
+    "AMIP",
+    "Present-day surface forcing with stratospheric nudging to 2.2.",
+    "2",
+    "100"
+  ],
+  [
+    "3.3",
+    "pdSST-futArcSIC-pdStratNudge",
+    "AMIP",
+    "Future Arctic sea ice with stratospheric nudging to 2.1.",
+    "2",
+    "100"
+  ],
+  [
+    "3.4",
+    "pdSST-futOkhotskSIC",
+    "AMIP",
+    "Future sea ice in the Sea of Okhotsk.",
+    "2",
+    "100"
+  ],
+  [
+    "3.5",
+    "pdSST-futBKSeasSIC",
+    "AMIP",
+    "Future sea ice in the Barents and Kara seas.",
+    "2",
+    "100"
+  ],
+  [
+    "4.1",
+    "pdSST-pdSIC-ArcRefined",
+    "AMIP",
+    "Present-day surface forcing with Arctic regional grid refinement.",
+    "2",
+    "100"
+  ],
+  [
+    "4.2",
+    "pdSST-futArcSIC-ArcRefined",
+    "AMIP",
+    "Future Arctic sea ice with Arctic regional grid refinement.",
+    "2",
+    "100"
+  ],
+  [
+    "5.1",
+    "piControl",
+    "Coupled",
+    "Existing CMIP7 DECK preindustrial control.",
+    "1",
+    "1",
+    "0"
+  ],
+  [
+    "5.2",
+    "abrupt-4×CO2-Arc",
+    "Coupled",
+    "Quadrupled CO₂ over the Arctic.",
+    "1",
+    "1",
+    "160"
+  ],
+  [
+    "5.3",
+    "abrupt-4×CO2-Ant",
+    "Coupled",
+    "Quadrupled CO₂ over the Antarctic.",
+    "1",
+    "1",
+    "160"
+  ],
+  [
+    "5.4",
+    "abrupt-4×CO2-NonPolar",
+    "AMIP",
+    "Nonpolar CO₂ perturbation. Coupling configuration requires confirmation.",
+    "1",
+    "1",
+    "160"
+  ],
+  [
+    "6.1",
+    "piClim-Control",
+    "AMIP",
+    "CMIP7 DECK control extended to 160 years.",
+    "2",
+    "1",
+    "160"
+  ],
+  [
+    "6.2",
+    "piClim-4×CO2-Arc",
+    "AMIP",
+    "Arctic CO₂ increase with preindustrial SST and sea ice.",
+    "2",
+    "1",
+    "160"
+  ],
+  [
+    "6.3",
+    "piClim-4×CO2-Ant",
+    "AMIP",
+    "Antarctic CO₂ increase with preindustrial SST and sea ice.",
+    "2",
+    "1",
+    "160"
+  ]
+];
+const families = [
+  "Observation-oriented nudging",
+  "SST and sea-ice perturbations",
+  "Arctic response mechanisms",
+  "Arctic grid refinement",
+  "Regional CO₂ · abrupt experiments",
+  "Regional CO₂ · fixed boundary conditions",
+];
+const query = document.querySelector("#query");
+const family = document.querySelector("#family");
+const tier = document.querySelector("#tier");
+const rows = document.querySelector("#rows");
+const count = document.querySelector("#count");
+for (const [index, name] of families.entries()) {
+  family.add(new Option(name, String(index + 1)));
+}
+const designButtons = document.querySelectorAll("[data-design]");
+const projectContent = document.querySelector(".project-content");
+const protocol = document.querySelector("#protocol");
+const overview = document.querySelector("#about");
+const dataStatus = document.querySelector("#data-status");
+
+function selectDesign(view) {
+  document.documentElement.dataset.view = view;
+  for (const button of designButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.design === view));
+  }
+  projectContent.insertBefore(protocol, view === "lab" ? overview : dataStatus);
+}
+
+for (const button of designButtons) {
+  button.addEventListener("click", () => selectDesign(button.dataset.design));
+}
+selectDesign(document.documentElement.dataset.view);
+function render() {
+  const term = query.value.trim().toLowerCase();
+  const matches = experiments.filter(([id, name, setup, description, priority]) => {
+    const group = id.split(".")[0];
+    return (!family.value || group === family.value)
+      && (!tier.value || priority === tier.value)
+      && [id, name, setup, description, families[Number(group) - 1]].join(" ").toLowerCase().includes(term);
+  });
+  const fragment = document.createDocumentFragment();
+  for (const record of matches) {
+    const [id, name, setup, description, priority] = record;
+    const years = record.at(-1);
+    const row = document.createElement("tr");
+    for (const [index, value] of [id, name, setup, priority, years, description].entries()) {
+      const cell = document.createElement(index === 1 ? "th" : "td");
+      if (index === 1) cell.scope = "row";
+      cell.textContent = value;
+      row.append(cell);
+    }
+    fragment.append(row);
+  }
+  rows.replaceChildren(fragment);
+  count.textContent = matches.length ? `${matches.length} of ${experiments.length} experiments` : "No experiments match these filters.";
+}
+document.querySelector(".filters").addEventListener("submit", event => event.preventDefault());
+query.addEventListener("input", render);
+family.addEventListener("change", render);
+tier.addEventListener("change", render);
+render();
+const image = document.querySelector(".heroimage img");
+function markImageUnavailable() {
+  image.closest("figure").classList.add("image-unavailable");
+}
+image.addEventListener("error", markImageUnavailable);
+if (image.complete && !image.naturalWidth) markImageUnavailable();
+</script>
 </body></html>
