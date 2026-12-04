@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" data-view="atlas">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071d24">
+<meta name="description" content="Three CMIP7 PAMIP2 website prototypes and an interactive draft experiment catalog.">
+<title>PAMIP2 · CMIP7 Prototype Showcase</title>
+<script>document.documentElement.dataset.view = ['atlas','lab','brief'].includes(new URLSearchParams(location.search).get('view')) ? new URLSearchParams(location.search).get('view') : 'atlas';</script>
+<link rel="stylesheet" href="style.css">
+<script defer src="experiments.js"></script><script defer src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="switch"><span>DESIGN PREVIEW</span><nav aria-label="Prototype designs"><button type="button" data-design="atlas" aria-pressed="true">Polar Atlas</button><button type="button" data-design="lab" aria-pressed="false">Protocol Lab</button><button type="button" data-design="brief" aria-pressed="false">Science Brief</button></nav></div>
+<header class="sitehead"><a href="#main" class="brand"><b>PAMIP<span>2</span></b><small>CMIP7 PROJECT PROTOTYPE</small></a><nav aria-label="Project sections"><a href="#about">Overview</a><a href="#protocol">Experiments</a><a href="#resources">Resources</a></nav></header>
+<main id="main">
+<section class="hero" aria-labelledby="project-title">
+<div class="intro"><p class="eyebrow">POLAR CLIMATE · CMIP7</p><h1 id="project-title">Polar Amplification Model Intercomparison Project <em>Phase 2</em></h1><p class="dek">A coordinated set of climate model experiments to understand why the poles warm faster and how polar change shapes the global climate.</p><div class="actions"><a class="primary" href="#protocol">Explore experiments <span aria-hidden="true">↗</span></a><a href="#changes">What changed in CMIP7 <span aria-hidden="true">↓</span></a></div></div>
+<figure class="heroimage"><img src="https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/79000/79521/greenland_amo_2012291_lrg.jpg" alt="Satellite view of swirling sea ice off East Greenland" fetchpriority="high"><figcaption>East Greenland · MODIS / NASA Earth Observatory</figcaption></figure>
+</section>
+<section id="about" class="section"><p class="eyebrow">SCIENCE OVERVIEW</p><h2>Three research questions</h2><div class="questions">
+<article><h3>What drives observed Arctic amplification?</h3><p>Use in situ observations and ERA5-nudged experiments to diagnose model biases and investigate the processes behind observed Arctic warming.</p></article>
+<article><h3>How does the climate respond to sea-ice loss?</h3><p>Assess responses in both hemispheres and test how Arctic responses depend on stratospheric circulation, the location of ice loss and grid resolution.</p></article>
+<article><h3>What does regional CO₂ forcing change?</h3><p>Compare Arctic and Antarctic CO₂ increases to isolate their influence on polar amplification and regional and global climate.</p></article></div></section>
+<section id="changes" class="section changes"><p class="eyebrow">FROM CMIP6 TO CMIP7</p><h2>What the new protocol adds</h2><div class="comparison"><article><h3>CMIP6 · PAMIP</h3><p>Coordinated perturbations distinguish the roles of local sea ice and remote sea surface temperature in polar amplification and explore the global response to polar sea-ice change.</p><a href="https://www.cesm.ucar.edu/projects/cmip6/pamip">CMIP6 project archive ↗</a></article><article><h3>CMIP7 · PAMIP2</h3><p>Builds on SST and sea-ice contrasts with observation-oriented nudging, stratospheric sensitivity tests, regional sea-ice perturbations, Arctic grid refinement and regional CO₂ forcing.</p><a href="#protocol">Browse the draft experiment matrix ↓</a></article></div></section>
+<section id="protocol" class="section protocol"><p class="eyebrow">DRAFT PROTOCOL · TABLE 1</p><h2>Experiment catalog</h2><p>Six experiment families. SST means sea surface temperature, and SIC means sea ice concentration.</p><form class="filters" aria-label="Filter experiments"><label>Search experiments<input id="query" type="search" placeholder="e.g. Arctic or 3.2"></label><label>Experiment family<select id="family"><option value="">All families</option></select></label><label>Tier<select id="tier"><option value="">All tiers</option><option value="1">Tier 1</option><option value="2">Tier 2</option></select></label></form><p id="count" class="count" role="status"></p><div class="tablewrap" tabindex="0" role="region" aria-label="Scrollable experiment table"><table><caption class="sr">Draft PAMIP2 experiment matrix</caption><thead><tr><th scope="col">No.</th><th scope="col">Experiment</th><th scope="col">Setup</th><th scope="col">Tier</th><th scope="col">Years</th><th scope="col">Description</th></tr></thead><tbody id="rows"></tbody></table></div>
+<details><summary>Protocol notes and open questions</summary><ul><li>Experiment 2.5 has a mismatch between its identifier and the PAMIP1 setup cited in the description.</li><li>Experiment 5.4 is labeled AMIP in Table 1 and discussed under fully coupled experiments in §3.4.1.</li><li>Experiment 5.1 points to the existing CMIP7 DECK piControl. The zero in Table 1 is retained as listed.</li><li>Experiment identifiers, tiers and lengths reflect the supplied draft and may change.</li></ul></details></section>
+<section id="resources" class="section resources"><p class="eyebrow">PROJECT RESOURCES</p><h2>References and participation</h2><div class="questions"><article><h3>CMIP6 archive</h3><p>Background, forcing files, legacy data status, workshops and publications.</p><a href="https://www.cesm.ucar.edu/projects/cmip6/pamip">Visit NCAR’s PAMIP archive ↗</a></article><article><h3>Published PAMIP protocol</h3><p>Smith et al. (2019), Geoscientific Model Development.</p><a href="https://doi.org/10.5194/gmd-12-1139-2019">Read the paper ↗</a></article><article><h3>PAMIP2 protocol draft</h3><p>The catalog follows Table 1 of <cite>From PAMIP to PAMIP2</cite>. PAMIP2 forcing files, data status and participation details are pending.</p></article></div></section>
+</main>
+<footer><strong>PAMIP2 · CMIP7</strong><span>Meeting demonstration · Draft protocol</span><a href="https://science.nasa.gov/earth/earth-observatory/swirls-along-an-ice-highway-79521/">Satellite image source ↗</a></footer>
+</body></html>
